@@ -1,0 +1,133 @@
+# PULSO 2030 - Reglas para hipertension arterial (v1.0.0)
+# PENDIENTE DE VALIDACION CLINICA. Ver docs/CLINICAL_RULES.md.
+
+- id: HTN-RISK-001
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: age, op: gte, value: 18}
+      - {fact: family_history, op: contains, value: premature_cvd}
+  then:
+    finding:
+      code: FHX_CVD
+      severity: info
+      message: "Antecedente familiar de enfermedad cardiovascular prematura."
+    allow: [EDU-BP-AWARENESS-01, ACT-BP-MEASURE-01]
+
+- id: HTN-RISK-002
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: age, op: gte, value: 40}
+      - {fact: tobacco, op: in, value: [current]}
+  then:
+    finding:
+      code: TOBACCO_RISK
+      severity: moderate
+      message: "Consumo actual de tabaco en persona mayor de 40 anos."
+    allow: [ACT-BP-MEASURE-01, ACT-QUIT-TOBACCO-01, EDU-BP-AWARENESS-01]
+
+- id: HTN-RISK-003
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: physical_activity, op: in, value: [none, low]}
+  then:
+    finding:
+      code: LOW_ACTIVITY
+      severity: low
+      message: "Actividad fisica por debajo del nivel recomendado."
+    allow: [ACT-WALK-10MIN-01, EDU-ACTIVITY-BASICS-01]
+
+- id: HTN-RISK-004
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: last_systolic, op: gte, value: 140}
+  then:
+    finding:
+      code: BP_ELEVATED_READING
+      severity: high
+      message: "Lectura elevada. Requiere confirmacion por profesional."
+    allow: [ACT-BP-MEASURE-01, ACT-SEEK-PROFESSIONAL-01]
+    escalate: "Recomendar valoracion profesional"
+
+- id: HTN-RISK-005
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: diet_pattern, op: in, value: [poor]}
+      - {fact: age, op: gte, value: 30}
+  then:
+    finding:
+      code: DIET_POOR
+      severity: low
+      message: "Patron alimenticio con margen de mejora."
+    allow: [ACT-REDUCE-SODIUM-01, EDU-SODIUM-01]
+
+- id: HTN-RISK-006
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: sleep_quality, op: in, value: [poor]}
+  then:
+    finding:
+      code: SLEEP_POOR
+      severity: info
+      message: "Calidad de sueno baja."
+    allow: [EDU-SLEEP-01, EDU-STRESS-01]
+
+- id: HTN-RISK-007
+  version: 1.0.0
+  source:
+    organization: "PENDIENTE - validar con Gael"
+    document: "PENDIENTE"
+    year: 2024
+    url: ""
+  reviewed_by: "PENDIENTE - Gael (UNAM Enfermeria)"
+  when:
+    all:
+      - {fact: pregnancy, op: eq, value: true}
+  then:
+    finding:
+      code: PREGNANCY_FLAG
+      severity: moderate
+      message: "Embarazo: valorar con profesional antes de iniciar cambios."
+    allow: [ACT-SEEK-PROFESSIONAL-01]
+    escalate: "Derivacion a control prenatal"
