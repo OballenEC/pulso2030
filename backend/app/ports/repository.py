@@ -1,8 +1,7 @@
 """Contratos de persistencia (Protocols)."""
 from typing import Protocol
 
-from app.domain.models import Profile, AssessmentResult
-from app.domain.behavior.mapping import SelectionResult
+from app.domain.models import Profile, AssessmentResult, Assignment
 
 
 class ProfileRepository(Protocol):
@@ -16,5 +15,7 @@ class AssessmentRepository(Protocol):
 
 
 class AssignmentRepository(Protocol):
-    def save_assignment(self, assignment_id: str, selection: SelectionResult) -> None: ...
-    def get_assignment(self, assignment_id: str) -> SelectionResult | None: ...
+    def save_assignment(self, assignment: Assignment) -> None: ...
+    def get_assignment(self, assignment_id: str) -> Assignment | None: ...
+    def get_assignments_for_profile(self, profile_id: str) -> list[Assignment]: ...
+    def update_assignment_status(self, assignment_id: str, status: str) -> Assignment | None: ...

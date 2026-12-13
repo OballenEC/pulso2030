@@ -1,4 +1,4 @@
-"""Contratos Pydantic para la API v1. Aisla el dominio del mundo HTTP."""
+"""Contratos Pydantic para la API v1."""
 from pydantic import BaseModel
 from typing import Optional
 
@@ -43,12 +43,23 @@ class AssessmentResponse(BaseModel):
     engine_status: str
 
 class AssignmentRequest(BaseModel):
+    profile_id: str
     assessment_id: str
     barriers: list[str]
 
 class AssignmentResponse(BaseModel):
     assignment_id: str
     intervention_id: str
+    status: str
     barrier_code: str
     com_b_target: str
     reason: str
+
+class AssignmentStatusUpdate(BaseModel):
+    status: str  # "completed"
+
+class DashboardResponse(BaseModel):
+    profile_id: str
+    pending_actions: list[AssignmentResponse]
+    completed_actions: list[AssignmentResponse]
+    gap_closure_rate: float

@@ -155,3 +155,13 @@ class Profile:
             "last_diastolic": self.last_diastolic,
             "pregnancy": self.pregnancy,
         }
+
+@dataclass(frozen=True)
+class Assignment:
+    id: str
+    profile_id: str
+    intervention_id: str
+    status: str  # "pending" | "completed"
+    barrier_code: str
+    com_b_target: str
+    reason: str

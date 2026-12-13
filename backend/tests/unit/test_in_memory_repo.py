@@ -1,6 +1,5 @@
 """Tests para el repositorio en memoria."""
-from app.domain.models import Profile, AssessmentResult, EngineStatus
-from app.domain.behavior.mapping import SelectionResult
+from app.domain.models import Profile, AssessmentResult, EngineStatus, Assignment
 from app.adapters.in_memory_repo import InMemoryRepository
 
 
@@ -25,9 +24,17 @@ def test_assessment_repo():
 
 def test_assignment_repo():
     repo = InMemoryRepository()
-    sel = SelectionResult(
-        intervention_id="X", barrier_code="b", com_b_target="c", score=1.0, reason="r"
+    a = Assignment(
+        id="as1", profile_id="p1", intervention_id="X", status="pending",
+        barrier_code="b", com_b_target="c", reason="r"
     )
-    repo.save_assignment("as1", sel)
-    assert repo.get_assignment("as1") == sel
+    repo.save_assignment(a)
+    assert repo.get_assignment("as1") == a
     assert repo.get_assignment("as2") is None
+    assert len(repo.get_assignments_for_profile("p1")) == 1
+
+    # Test de actualizacion de estado
+    updated = repo.update_assignment_status("as1", "completed")
+    assert updated is not None
+    assert updated.status == "completed"
+    assert repo.get_assignment("as1").status == "completed"

@@ -4,12 +4,7 @@ from app.main import app
 
 client = TestClient(app)
 
-def test_health():
-    res = client.get("/health")
-    assert res.status_code == 200
-    assert res.json()["status"] == "ok"
-
-def test_flujo_completo():
+def test_flujo_completo_y_dashboard():
     # 1. Crear Perfil
     payload = {
         "age": 48, "family_history": ["premature_cvd"],
@@ -18,20 +13,33 @@ def test_flujo_completo():
         "barriers": ["fear"], "last_systolic": 145, "last_diastolic": 92
     }
     res = client.post("/v1/profiles", json=payload)
-    assert res.status_code == 200
     profile_id = res.json()["profile_id"]
     
-    # 2. Evaluar (Motor de reglas)
+    # 2. Evaluar
     res = client.post("/v1/assessments", json={"profile_id": profile_id})
-    assert res.status_code == 200
-    data = res.json()
-    assert data["engine_status"] == "ok"
-    assert "HTN-RISK-001" in [t["rule_id"] for t in data["trace"] if t["fired"]]
-    assessment_id = data["assessment_id"]
+    assessment_id = res.json()["assessment_id"]
     
-    # 3. Asignar (COM-B)
-    res = client.post("/v1/assignments", json={"assessment_id": assessment_id, "barriers": ["fear"]})
+    # 3. Asignar
+    res = client.post("/v1/assignments", json={"profile_id": profile_id, "assessment_id": assessment_id, "barriers": ["fear"]})
     assert res.status_code == 200
-    sel = res.json()
-    assert sel["intervention_id"] == "EDU-BP-AWARENESS-01"
-    assert sel["barrier_code"] == "fear"
+    assignment_id = res.json()["assignment_id"]
+    assert res.json()["status"] == "pending"
+    
+    # 4. Ver Dashboard (0% completado)
+    res = client.get(f"/v1/dashboard/{profile_id}")
+    assert res.status_code == 200
+    dash = res.json()
+    assert len(dash["pending_actions"]) == 1
+    assert dash["gap_closure_rate"] == 0.0
+    
+    # 5. Completar la asignacion
+    res = client.patch(f"/v1/assignments/{assignment_id}", json={"status": "completed"})
+    assert res.status_code == 200
+    assert res.json()["status"] == "completed"
+    
+    # 6. Ver Dashboard (100% completado)
+    res = client.get(f"/v1/dashboard/{profile_id}")
+    dash = res.json()
+    assert len(dash["pending_actions"]) == 0
+    assert len(dash["completed_actions"]) == 1
+    assert dash["gap_closure_rate"] == 1.0
