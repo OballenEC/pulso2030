@@ -8,10 +8,10 @@
 - [x] Docs, CI, script.
 
 ## Iteracion 1: API + persistencia
-- [ ] app/ports/repository.py, in_memory_repo.py
-- [ ] Routers: profiles, assessments, assignments, dashboard, meta
+- [x] app/ports/repository.py, in_memory_repo.py
+- [x] Routers: profiles, assessments, assignments, dashboard, meta
 - [ ] app/main.py FastAPI + Mangum
-- [ ] Tests de contrato
+- [x] Tests de contrato
 - [ ] Decidir Cognito vs JWT
 
 ## Iteracion 2: IA
