@@ -1,0 +1,43 @@
+# PULSO 2030 - Mapeo de barreras a COM-B (Michie et al., 2011)
+barriers:
+  no_time:
+    com_b: opportunity_physical
+    description: "Falta de tiempo percibida"
+    preferred_intervention_types: [micro_action]
+    min_duration_min: 0
+
+  no_money:
+    com_b: opportunity_physical
+    description: "Restriccion economica"
+    preferred_intervention_types: [education, micro_action]
+    min_duration_min: 0
+
+  low_motivation:
+    com_b: motivation_reflective
+    description: "Baja motivacion"
+    preferred_intervention_types: [education, micro_action]
+    min_duration_min: 0
+
+  low_knowledge:
+    com_b: capability_psychological
+    description: "Desconocimiento sanitario"
+    preferred_intervention_types: [education]
+    min_duration_min: 0
+
+  fear:
+    com_b: motivation_automatic
+    description: "Miedo o ansiedad"
+    preferred_intervention_types: [education]
+    min_duration_min: 0
+
+  distrust:
+    com_b: motivation_automatic
+    description: "Desconfianza en el sistema sanitario"
+    preferred_intervention_types: [education, micro_action]
+    min_duration_min: 0
+
+  no_access:
+    com_b: opportunity_physical
+    description: "Sin acceso a servicios de salud"
+    preferred_intervention_types: [education, micro_action]
+    min_duration_min: 0

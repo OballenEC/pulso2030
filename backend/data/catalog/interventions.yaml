@@ -1,0 +1,111 @@
+# PULSO 2030 - Catalogo de intervenciones preventivas
+interventions:
+  - id: EDU-BP-AWARENESS-01
+    title: "Entiende tu presion arterial"
+    type: education
+    com_b_target: capability_psychological
+    duration_min: 5
+    description: "Aprende que es la presion arterial, por que importa y cuando medirla."
+    steps:
+      - "Lee el resumen de 3 minutos."
+      - "Responde 3 preguntas de autoevaluacion."
+      - "Anota una duda para tu proxima cita medica."
+
+  - id: ACT-BP-MEASURE-01
+    title: "Programa una medicion de presion arterial"
+    type: micro_action
+    com_b_target: opportunity_physical
+    duration_min: 10
+    description: "Agenda una medicion en farmacia o centro de salud."
+    steps:
+      - "Identifica un lugar cercano."
+      - "Agenda fecha y hora esta semana."
+      - "Registra el resultado."
+
+  - id: ACT-WALK-10MIN-01
+    title: "Camina 10 minutos hoy"
+    type: micro_action
+    com_b_target: capability_physical
+    duration_min: 10
+    description: "Una caminata breve cuenta."
+    steps:
+      - "Elige un horario concreto hoy."
+      - "Camina 10 minutos a paso comodo."
+      - "Registra la accion."
+
+  - id: ACT-REDUCE-SODIUM-01
+    title: "Reduce el sodio en una comida"
+    type: micro_action
+    com_b_target: capability_psychological
+    duration_min: 5
+    description: "Sustituye un procesado por uno fresco."
+    steps:
+      - "Identifica un alimento con exceso de sodio."
+      - "Sustituyelo por una alternativa fresca."
+      - "Anota como te sentiste."
+
+  - id: ACT-QUIT-TOBACCO-01
+    title: "Da el primer paso para dejar de fumar"
+    type: micro_action
+    com_b_target: motivation_reflective
+    duration_min: 15
+    description: "Conoce los recursos gratuitos disponibles."
+    steps:
+      - "Lee sobre la linea de ayuda."
+      - "Escribe tu principal motivacion."
+      - "Agenda una llamada o consulta."
+
+  - id: ACT-SEEK-PROFESSIONAL-01
+    title: "Solicita una valoracion profesional"
+    type: micro_action
+    com_b_target: opportunity_physical
+    duration_min: 20
+    description: "Agenda una cita con un profesional de salud."
+    steps:
+      - "Identifica tu centro de salud mas cercano."
+      - "Llama o agenda en linea."
+      - "Anota la cita."
+
+  - id: EDU-ACTIVITY-BASICS-01
+    title: "Lo basico sobre actividad fisica"
+    type: education
+    com_b_target: capability_psychological
+    duration_min: 7
+    description: "Cuanto movimiento necesitas y como empezar."
+    steps:
+      - "Lee el resumen de 5 minutos."
+      - "Identifica una actividad que disfrutes."
+      - "Elige un dia para probarla."
+
+  - id: EDU-SODIUM-01
+    title: "Sodio oculto en tu despensa"
+    type: education
+    com_b_target: capability_psychological
+    duration_min: 8
+    description: "Aprende a leer etiquetas y detectar sodio oculto."
+    steps:
+      - "Lee la guia de etiquetas."
+      - "Revisa 3 productos de tu despensa."
+      - "Anota uno para cambiar."
+
+  - id: EDU-SLEEP-01
+    title: "Sueno y presion arterial"
+    type: education
+    com_b_target: capability_psychological
+    duration_min: 6
+    description: "Por que el sueno importa para tu corazon."
+    steps:
+      - "Lee el resumen de 4 minutos."
+      - "Identifica un habito que mejore tu sueno."
+      - "Pruebalo esta noche."
+
+  - id: EDU-STRESS-01
+    title: "Estres y corazon"
+    type: education
+    com_b_target: motivation_automatic
+    duration_min: 6
+    description: "Como el estres afecta tu presion arterial."
+    steps:
+      - "Lee el resumen de 4 minutos."
+      - "Practica una tecnica de respiracion."
+      - "Anota como te sentiste."
