@@ -1,0 +1,97 @@
+{
+  "profiles": [
+    {
+      "name": "joven_sano",
+      "profile": {
+        "profile_id": "fixture-joven-sano",
+        "age": 22, "sex_at_birth": "male", "family_history": [],
+        "physical_activity": "high", "diet_pattern": "good",
+        "tobacco": "never", "sleep_quality": "good", "barriers": ["no_time"]
+      },
+      "expected_rule_ids_fired": [],
+      "expected_min_allowed": 0
+    },
+    {
+      "name": "antecedente_familiar",
+      "profile": {
+        "profile_id": "fixture-antecedente",
+        "age": 35, "sex_at_birth": "female", "family_history": ["premature_cvd"],
+        "physical_activity": "moderate", "diet_pattern": "fair",
+        "tobacco": "never", "sleep_quality": "fair", "barriers": ["low_knowledge"]
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-001"],
+      "expected_min_allowed": 2
+    },
+    {
+      "name": "fumador_mayor",
+      "profile": {
+        "profile_id": "fixture-fumador",
+        "age": 55, "sex_at_birth": "male", "family_history": [],
+        "physical_activity": "low", "diet_pattern": "poor",
+        "tobacco": "current", "sleep_quality": "poor",
+        "barriers": ["low_motivation", "no_time"]
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-002", "HTN-RISK-003", "HTN-RISK-005", "HTN-RISK-006"],
+      "expected_min_allowed": 6
+    },
+    {
+      "name": "presion_elevada",
+      "profile": {
+        "profile_id": "fixture-presion-elevada",
+        "age": 48, "sex_at_birth": "female", "family_history": ["premature_cvd"],
+        "physical_activity": "moderate", "diet_pattern": "fair",
+        "tobacco": "never", "sleep_quality": "fair",
+        "barriers": ["fear"], "last_systolic": 145, "last_diastolic": 92
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-001", "HTN-RISK-004"],
+      "expected_min_allowed": 3
+    },
+    {
+      "name": "embarazo",
+      "profile": {
+        "profile_id": "fixture-embarazo",
+        "age": 29, "sex_at_birth": "female", "family_history": [],
+        "physical_activity": "moderate", "diet_pattern": "good",
+        "tobacco": "never", "sleep_quality": "fair",
+        "barriers": ["low_knowledge"], "pregnancy": true
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-007"],
+      "expected_min_allowed": 1
+    },
+    {
+      "name": "sin_medicion_sin_tiempo",
+      "profile": {
+        "profile_id": "fixture-sin-medicion",
+        "age": 42, "sex_at_birth": "male", "family_history": [],
+        "physical_activity": "low", "diet_pattern": "fair",
+        "tobacco": "former", "sleep_quality": "fair",
+        "barriers": ["no_time", "no_money"]
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-003"],
+      "expected_min_allowed": 1
+    },
+    {
+      "name": "sin_reglas",
+      "profile": {
+        "profile_id": "fixture-sin-reglas",
+        "age": 70, "sex_at_birth": "female", "family_history": [],
+        "physical_activity": "high", "diet_pattern": "good",
+        "tobacco": "never", "sleep_quality": "good", "barriers": []
+      },
+      "expected_rule_ids_fired": [],
+      "expected_min_allowed": 0
+    },
+    {
+      "name": "baja_actividad_dieta_pobre",
+      "profile": {
+        "profile_id": "fixture-baja-actividad",
+        "age": 38, "sex_at_birth": "male", "family_history": [],
+        "physical_activity": "none", "diet_pattern": "poor",
+        "tobacco": "never", "sleep_quality": "poor",
+        "barriers": ["no_time", "no_money", "low_motivation"]
+      },
+      "expected_rule_ids_fired": ["HTN-RISK-003", "HTN-RISK-005", "HTN-RISK-006"],
+      "expected_min_allowed": 4
+    }
+  ]
+}
