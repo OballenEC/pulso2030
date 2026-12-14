@@ -13,14 +13,15 @@
             --warning: #b45309; --warning-light: #fef3c7;
         }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background-color: var(--bg); color: var(--text-main); margin: 0; padding: 0; font-size: 18px; line-height: 1.6; }
-        .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+        body { background-color: var(--bg); color: var(--text-main); margin: 0; padding: 0; font-size: 18px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+        .container { max-width: 1000px; margin: auto; padding: 2rem 1rem; width: 100%; }
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
         
         /* --- HEADER & CARDS --- */
-        .header { text-align: center; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { color: var(--primary-dark); font-size: 32px; margin: 0; }
-        .badge-demo { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 0.5rem 1rem; border-radius: 9999px; font-size: 14px; font-weight: bold; }
+        .header { text-align: center; margin-bottom: 3rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .header h1 { color: var(--primary-dark); font-size: 56px; font-weight: 800; margin: 0; letter-spacing: -0.05em; text-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header h1 span { color: var(--primary); }
+        .badge-demo { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 0.5rem 1.5rem; border-radius: 9999px; font-size: 16px; font-weight: bold; }
         .card { background: var(--surface); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 2rem; }
         .card-title { font-size: 26px; font-weight: 700; margin-top: 0; margin-bottom: 1.5rem; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; }
         
@@ -164,21 +165,23 @@
 <body>
     <div class="container">
         <div class="header no-print" id="main-header">
-            <h1>PULSO 2030</h1>
+            <h1>PULSO <span>2030</span> 🫀</h1>
+            <p style="font-size: 20px; color: var(--text-muted); margin: 0;">Tu futuro comienza antes de los síntomas.</p>
             <span class="badge-demo">Entorno de Demostración Sintética</span>
         </div>
 
         <!-- FORMULARIO INICIAL -->
-        <div id="form-container" class="card no-print">
-            <h2 class="card-title">Registro de Perfil</h2>
+        <div id="form-container" class="card no-print" style="max-width: 800px; margin: 0 auto; padding: 3rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+            <h2 class="card-title" style="text-align: center; font-size: 32px; margin-bottom: 2rem;">Comienza tu Evaluación</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Ingresa los datos para recibir una recomendación preventiva personalizada.</p>
             <form id="profileForm">
-                <div class="form-grid">
-                    <div class="form-group"><label>Edad</label><input type="number" id="age" value="48" required></div>
-                    <div class="form-group"><label>Antecedente ECV</label><select id="family_history"><option value="no">No</option><option value="yes">Sí</option></select></div>
-                    <div class="form-group"><label>Presión Sistólica</label><input type="number" id="systolic" value="145"></div>
-                    <div class="form-group"><label>Barrera Conductual</label><select id="barrier"><option value="fear">Miedo/Ansiedad</option><option value="no_time">Falta de tiempo</option></select></div>
+                <div class="form-grid" style="gap: 2rem;">
+                    <div class="form-group"><label>Edad</label><input type="number" id="age" value="48" required style="padding: 1.2rem;"></div>
+                    <div class="form-group"><label>Antecedente ECV</label><select id="family_history" style="padding: 1.2rem;"><option value="no">No</option><option value="yes">Sí</option></select></div>
+                    <div class="form-group"><label>Presión Sistólica</label><input type="number" id="systolic" value="145" style="padding: 1.2rem;"></div>
+                    <div class="form-group"><label>Barrera Conductual</label><select id="barrier" style="padding: 1.2rem;"><option value="fear">Miedo/Ansiedad</option><option value="no_time">Falta de tiempo</option></select></div>
                 </div>
-                <button type="submit" id="submitBtn" class="btn btn-primary" style="margin-top:1.5rem;">Evaluar y Generar Plan</button>
+                <button type="submit" id="submitBtn" class="btn btn-primary" style="margin-top:2rem; padding: 1.2rem; font-size: 20px;">Evaluar y Generar Plan</button>
             </form>
         </div>
 
