@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PULSO 2030 - Prevención Inteligente</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React 18 -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background-color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        const API_BASE = "http://127.0.0.1:8000/v1";
+
+        function App() {
+            const [step, setStep] = useState('form');
+            const [loading, setLoading] = useState(false);
+            const [result, setResult] = useState(null);
+            const [completed, setCompleted] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                const form = e.target;
+                const formData = {
+                    age: Number(form.age.value),
+                    family_history: form.family_history.value === 'yes' ? ['premature_cvd'] : [],
+                    last_systolic: Number(form.systolic.value) || null,
+                    barriers: [form.barrier.value],
+                    physical_activity: 'moderate',
+                    diet_pattern: 'fair',
+                    tobacco: 'never',
+                    sleep_quality: 'fair'
+                };
+
+                try {
+                    // 1. Crear perfil
+                    const profRes = await fetch(`${API_BASE}/profiles`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(formData)
+                    });
+                    const profile = await profRes.json();
+
+                    // 2. Evaluar
+                    const evalRes = await fetch(`${API_BASE}/assessments`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ profile_id: profile.profile_id })
+                    });
+                    const assessment = await evalRes.json();
+
+                    // 3. Asignar (IA)
+                    const assignRes = await fetch(`${API_BASE}/assignments`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            profile_id: profile.profile_id,
+                            assessment_id: assessment.assessment_id,
+                            barriers: formData.barriers
+                        })
+                    });
+                    
+                    if (!assignRes.ok) {
+                        const errData = await assignRes.json();
+                        throw new Error(errData.detail || "No se pudo asignar la intervención");
+                    }
+                    
+                    const assignment = await assignRes.json();
+                    setResult(assignment);
+                    setStep('result');
+                } catch (err) {
+                    alert("Error conectando con la API: " + err.message + "\n\nAsegúrate de que el backend esté corriendo (uvicorn app.main:app).");
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleComplete = async () => {
+                if (!result) return;
+                try {
+                    await fetch(`${API_BASE}/assignments/${result.assignment_id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: "completed" })
+                    });
+                    setCompleted(true);
+                } catch (err) {
+                    alert("Error al completar la acción.");
+                }
+            };
+
+            return (
+                <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-3xl mx-auto">
+                        
+                        <div className="text-center mb-10">
+                            <h1 className="text-4xl font-extrabold text-sky-800 tracking-tight">PULSO 2030</h1>
+                            <p className="mt-2 text-lg text-slate-600">Tu futuro comienza antes de los síntomas.</p>
+                        </div>
+
+                        {step === 'form' && (
+                            <div className="bg-white shadow-xl rounded-2xl p-8">
+                                <h2 className="text-2xl font-bold mb-6 text-slate-800">Perfil Preventivo</h2>
+                                <form onSubmit={handleSubmit} className="space-y-6">
+                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Edad</label>
+                                            <input name="age" type="number" required defaultValue={48} className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Antecedente familiar de ECV</label>
+                                            <select name="family_history" className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500">
+                                                <option value="no">No</option>
+                                                <option value="yes">Sí</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Presión Sistólica (opcional)</label>
+                                            <input name="systolic" type="number" defaultValue={145} className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Principal barrera</label>
+                                            <select name="barrier" className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500">
+                                                <option value="fear">Miedo o ansiedad</option>
+                                                <option value="no_time">Falta de tiempo</option>
+                                                <option value="no_money">Restricción económica</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" disabled={loading} className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 transition-colors">
+                                        {loading ? 'Procesando...' : 'Generar Evaluación'}
+                                    </button>
+                                </form>
+                            </div>
+                        )}
+
+                        {step === 'result' && result && (
+                            <div className="bg-white shadow-xl rounded-2xl p-8">
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-2xl font-bold text-slate-800">Tu Plan Preventivo</h2>
+                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-sky-100 text-sky-800">
+                                        {result.com_b_target.replace('_', ' ')}
+                                    </span>
+                                </div>
+                                
+                                <div className="bg-slate-50 rounded-xl p-6 mb-6 border border-slate-100">
+                                    <h3 className="text-xl font-bold text-sky-800 mb-2">{result.adapted_text.headline}</h3>
+                                    <p className="text-slate-600 mb-4">{result.adapted_text.why_this_matters}</p>
+                                    <ul className="space-y-2 mb-4">
+                                        {result.adapted_text.action_steps.map((s, i) => (
+                                            <li key={i} className="flex items-start">
+                                                <span className="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded-full bg-sky-600 text-white text-xs font-bold mr-3">{i+1}</span>
+                                                <span className="text-slate-700">{s}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <div className="text-sm text-slate-500 italic bg-white p-3 rounded border border-slate-200">
+                                        <strong>Intención:</strong> {result.adapted_text.implementation_intention.when} en {result.adapted_text.implementation_intention.where}.
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between border-t border-slate-200 pt-6">
+                                    <div>
+                                        <p className="text-sm text-slate-500">Tasa de Cierre de Brecha</p>
+                                        <p className="text-3xl font-extrabold text-sky-800">{completed ? '100%' : '0%'}</p>
+                                    </div>
+                                    {!completed ? (
+                                        <button onClick={handleComplete} className="py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors">
+                                            Marcar como completado
+                                        </button>
+                                    ) : (
+                                        <div className="text-green-600 font-bold flex items-center gap-2">
+                                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                            ¡Acción completada!
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
