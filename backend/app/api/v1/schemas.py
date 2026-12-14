@@ -1,6 +1,6 @@
 """Contratos Pydantic para la API v1."""
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Literal
 
 class ProfileCreate(BaseModel):
     age: int
@@ -63,7 +63,7 @@ class AssignmentResponse(BaseModel):
     adapted_text: Optional[AdaptedTextResponse] = None
 
 class AssignmentStatusUpdate(BaseModel):
-    status: str
+    status: Literal["completed"]
 
 class DashboardResponse(BaseModel):
     profile_id: str

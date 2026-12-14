@@ -25,7 +25,7 @@
 - [ ] AWS Budgets con alarma
 
 ## Iteracion 4: Frontend
-- [ ] React + TS + Tailwind
+- [ ] HTML/CSS/JS Vanilla
 - [ ] Guion demo + video respaldo
 
 ## Bloqueado

@@ -92,6 +92,7 @@ class AssessmentResult:
     allowed_intervention_ids: tuple[str, ...]
     trace: tuple[RuleEvaluation, ...]
     engine_status: EngineStatus
+    profile_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {

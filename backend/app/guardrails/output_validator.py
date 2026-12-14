@@ -26,6 +26,17 @@ def validate_ai_output(output: Any, intervention: Intervention) -> dict[str, Any
     if not isinstance(output["action_steps"], list):
         raise GuardrailException("action_steps debe ser una lista.")
 
+    # Validar longitud
+    if len(output["headline"]) > 80:
+        raise GuardrailException("El titular excede 80 caracteres.")
+    if len(output["why_this_matters"]) > 240:
+        raise GuardrailException("La explicacion excede 240 caracteres.")
+    if len(output["action_steps"]) > 3:
+        raise GuardrailException("Demasiados pasos (max 3).")
+    for step in output["action_steps"]:
+        if len(step) > 120:
+            raise GuardrailException("Un paso excede 120 caracteres.")
+
     # 3. Validar que el ID coincida (imposibilita que invente otra intervencion)
     if output.get("intervention_id") and output["intervention_id"] != intervention.id:
         raise GuardrailException("La IA intento cambiar el intervention_id.")

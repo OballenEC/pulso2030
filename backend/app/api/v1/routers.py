@@ -2,6 +2,7 @@
 from pathlib import Path
 import uuid
 import os
+import dataclasses
 from fastapi import APIRouter, HTTPException, Request
 
 from app.api.v1.schemas import (
@@ -53,6 +54,7 @@ def run_assessment(req: AssessmentRequest, request: Request):
         raise HTTPException(status_code=404, detail="Perfil no encontrado")
     rules = load_rules_from_dir(RULES_DIR)
     result = evaluate(rules, profile.facts())
+    result = dataclasses.replace(result, profile_id=req.profile_id)
     aid = str(uuid.uuid4())
     request.app.state.repo.save_assessment(aid, result)
     return AssessmentResponse(
@@ -65,8 +67,8 @@ def run_assessment(req: AssessmentRequest, request: Request):
 @router.post("/assignments", response_model=AssignmentResponse)
 def propose_assignment(req: AssignmentRequest, request: Request):
     assessment = request.app.state.repo.get_assessment(req.assessment_id)
-    if not assessment:
-        raise HTTPException(status_code=404, detail="Evaluacion no encontrada")
+    if not assessment or assessment.profile_id != req.profile_id:
+        raise HTTPException(status_code=403, detail="Evaluation does not belong to this profile")
         
     catalog = load_catalog(CATALOG_PATH)
     barriers_map = load_barriers(BARRIERS_PATH)
