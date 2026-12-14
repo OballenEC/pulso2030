@@ -1,51 +1,31 @@
-# PULSO 2030
+# PULSO 2030 🫀
+> **Tu futuro comienza antes de los síntomas.**
+> Hackathon AWS × Código Facilito | Reto 3: Impacto Social
 
-**Tu futuro comienza antes de los sintomas.**
+PULSO 2030 es una plataforma de prevención accesible que resuelve la brecha entre *saber* y *hacer*. Utiliza un motor determinista para garantizar seguridad clínica y una interfaz empática (con lectura en voz alta) diseñada para adultos mayores o personas con barreras cognitivas.
 
-Plataforma de prevencion sanitaria adaptativa. Hackathon Codigo Facilito.
+## 🚀 El Problema
+La información médica suele ser abrumadora y genérica. Los pacientes saben que deben cuidarse, pero no saben cómo empezar.
 
-## Arquitectura y Diferenciador
-PULSO 2030 no es un chatbot medico. Es una tuberia determinista de 3 capas:
-1. **Capa Clinica:** Motor de reglas determinista (YAML) que evalua el riesgo y define un *allowlist* de acciones seguras.
-2. **Capa Conductual (COM-B):** Selecciona **UNA** sola accion del allowlist basandose en las barreras del usuario (ej. falta de tiempo, miedo).
-3. **Capa Generativa (IA):** Redacta la accion elegida para hacerla empatica. Pasa por un **Guardarrail** que bloquea diagnosticos, medicamentos o cambios en la intervencion. Si la IA falla, el sistema usa un *fallback* (TemplateAI).
+## 💡 Nuestra Solución
+Transformamos las recomendaciones clínicas en **una sola micro-acción ejecutable**, guiando al usuario paso a paso.
 
-## Requisitos
-- Python 3.12+
-- Node.js (Opcional, el frontend actual no lo requiere)
+- 🤖 **IA Ética:** El motor determinista (YAML) decide. La IA (Bedrock) solo redacta.
+- 🔊 **Accesibilidad:** Botón "Escuchar mi plan" para leer en voz alta.
+- 📊 **Seguimiento:** Dashboard que mide la "Tasa de Cierre de Brecha".
 
-## Como ejecutar el proyecto (Paso a Paso)
+## ⚙️ Arquitectura Rápida
+- **Backend:** Python + FastAPI + Reglas YAML + COM-B.
+- **Frontend:** HTML / CSS / Vanilla JS (Cero dependencias).
+- **Cloud:** Arquitectura preparada para AWS (Lambda, IoT Core, EventBridge).
 
-### 1. Levantar el Backend (API + IA)
-Abre una terminal en la raiz del proyecto:
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-$env:PYTHONPATH = "."
-uvicorn app.main:app --reload
-```
-*La API estara disponible en http://127.0.0.1:8000/docs*
+## 📖 Documentación y Evaluación
+- 👉 **[Leer el Submission Package completo (SUBMISSION.md)](SUBMISSION.md)** (Diseñado para jueces).
+- [Ver la carpeta de evidencias](evidence/README.md) (Capturas y Resultados).
+- [Documentación técnica](docs/ARCHITECTURE.md).
 
-### 2. Levantar el Frontend
-Abre una **segunda terminal** en la raiz del proyecto:
-```powershell
-cd frontend
-python -m http.server 5173
-```
-*Abre tu navegador en http://localhost:5173*
+## 🛠️ Instalación Local
+Sigue las instrucciones detalladas en [SUBMISSION.md](SUBMISSION.md#g-instalación-en-3-pasos-local).
 
-## Pruebas
-El backend cuenta con 28 tests (unitarios y de integracion):
-```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1
-python -m pytest
-```
-
-## Documentacion
-- `docs/ARCHITECTURE.md`: Detalles tecnicos.
-- `docs/CLINICAL_RULES.md`: Estado de validacion de reglas.
-- `docs/SECURITY.md`: Guardarrailes y privacidad.
-- `docs/DECISIONS.md`: Registro de decisiones (ADRs).
+---
+*Nota: Este proyecto es un MVP con datos sintéticos. La IA no emite diagnósticos.*
