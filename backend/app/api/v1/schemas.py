@@ -47,6 +47,12 @@ class AssignmentRequest(BaseModel):
     assessment_id: str
     barriers: list[str]
 
+class AdaptedTextResponse(BaseModel):
+    headline: str
+    why_this_matters: str
+    action_steps: list[str]
+    implementation_intention: dict
+
 class AssignmentResponse(BaseModel):
     assignment_id: str
     intervention_id: str
@@ -54,9 +60,10 @@ class AssignmentResponse(BaseModel):
     barrier_code: str
     com_b_target: str
     reason: str
+    adapted_text: Optional[AdaptedTextResponse] = None
 
 class AssignmentStatusUpdate(BaseModel):
-    status: str  # "completed"
+    status: str
 
 class DashboardResponse(BaseModel):
     profile_id: str

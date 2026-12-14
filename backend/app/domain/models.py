@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import Any, Optional
 
 
 class Severity(str, Enum):
@@ -127,6 +127,18 @@ class BarrierProfile:
 
 
 @dataclass(frozen=True)
+class Assignment:
+    id: str
+    profile_id: str
+    intervention_id: str
+    status: str
+    barrier_code: str
+    com_b_target: str
+    reason: str
+    adapted_text: Optional[dict] = None
+
+
+@dataclass(frozen=True)
 class Profile:
     profile_id: str
     age: int
@@ -155,13 +167,3 @@ class Profile:
             "last_diastolic": self.last_diastolic,
             "pregnancy": self.pregnancy,
         }
-
-@dataclass(frozen=True)
-class Assignment:
-    id: str
-    profile_id: str
-    intervention_id: str
-    status: str  # "pending" | "completed"
-    barrier_code: str
-    com_b_target: str
-    reason: str

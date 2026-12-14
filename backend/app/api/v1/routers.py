@@ -1,23 +1,37 @@
 """Routers de la API v1."""
 from pathlib import Path
 import uuid
+import os
 from fastapi import APIRouter, HTTPException, Request
 
 from app.api.v1.schemas import (
     ProfileCreate, ProfileResponse, AssessmentRequest, AssessmentResponse,
     AssignmentRequest, AssignmentResponse, AssignmentStatusUpdate, DashboardResponse,
-    FindingResponse, TraceResponse
+    FindingResponse, TraceResponse, AdaptedTextResponse
 )
 from app.domain.models import Profile, Assignment
 from app.domain.rules import load_rules_from_dir, evaluate, ruleset_version
 from app.domain.catalog import load_catalog
 from app.domain.behavior import load_barriers, select_intervention
 
+# IA y Guardarrailes
+from app.adapters.template_ai import TemplateAI
+from app.adapters.bedrock_ai import BedrockAI
+from app.guardrails.output_validator import validate_ai_output, GuardrailException
+
 router = APIRouter()
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 RULES_DIR = DATA_DIR / "rules" / "v1"
 CATALOG_PATH = DATA_DIR / "catalog" / "interventions.yaml"
 BARRIERS_PATH = DATA_DIR / "catalog" / "barriers.yaml"
+
+def get_ai_adapter():
+    if os.getenv("AI_PROVIDER") == "bedrock":
+        try:
+            return BedrockAI()
+        except Exception:
+            return TemplateAI()
+    return TemplateAI()
 
 @router.post("/profiles", response_model=ProfileResponse)
 def create_profile(profile_in: ProfileCreate, request: Request):
@@ -53,21 +67,38 @@ def propose_assignment(req: AssignmentRequest, request: Request):
     assessment = request.app.state.repo.get_assessment(req.assessment_id)
     if not assessment:
         raise HTTPException(status_code=404, detail="Evaluacion no encontrada")
+        
     catalog = load_catalog(CATALOG_PATH)
-    barriers = load_barriers(BARRIERS_PATH)
-    sel = select_intervention(tuple(req.barriers), assessment.allowed_intervention_ids, catalog, barriers)
+    barriers_map = load_barriers(BARRIERS_PATH)
+    sel = select_intervention(tuple(req.barriers), assessment.allowed_intervention_ids, catalog, barriers_map)
     if not sel:
         raise HTTPException(status_code=422, detail="No hay intervenciones disponibles")
+        
+    intervention = catalog[sel.intervention_id]
+    ai_context = {"barriers": req.barriers}
+    
+    # Intentar IA con fallback automatico
+    adapter = get_ai_adapter()
+    try:
+        ai_output = adapter.adapt(intervention, ai_context)
+        validated_output = validate_ai_output(ai_output, intervention)
+    except Exception as e:
+        print(f"ALERTA FALLBACK IA: {e}. Usando TemplateAI.")
+        ai_output = TemplateAI().adapt(intervention, ai_context)
+        validated_output = validate_ai_output(ai_output, intervention)
     
     as_id = str(uuid.uuid4())
     assignment = Assignment(
         id=as_id, profile_id=req.profile_id, intervention_id=sel.intervention_id,
-        status="pending", barrier_code=sel.barrier_code, com_b_target=sel.com_b_target, reason=sel.reason
+        status="pending", barrier_code=sel.barrier_code, com_b_target=sel.com_b_target,
+        reason=sel.reason, adapted_text=validated_output
     )
     request.app.state.repo.save_assignment(assignment)
+    
     return AssignmentResponse(
         assignment_id=as_id, intervention_id=sel.intervention_id, status="pending",
-        barrier_code=sel.barrier_code, com_b_target=sel.com_b_target, reason=sel.reason
+        barrier_code=sel.barrier_code, com_b_target=sel.com_b_target, reason=sel.reason,
+        adapted_text=AdaptedTextResponse(**validated_output)
     )
 
 @router.patch("/assignments/{assignment_id}", response_model=AssignmentResponse)
@@ -75,9 +106,12 @@ def update_assignment(assignment_id: str, update: AssignmentStatusUpdate, reques
     updated = request.app.state.repo.update_assignment_status(assignment_id, update.status)
     if not updated:
         raise HTTPException(status_code=404, detail="Asignacion no encontrada")
+    
+    adapted = AdaptedTextResponse(**updated.adapted_text) if updated.adapted_text else None
     return AssignmentResponse(
         assignment_id=updated.id, intervention_id=updated.intervention_id, status=updated.status,
-        barrier_code=updated.barrier_code, com_b_target=updated.com_b_target, reason=updated.reason
+        barrier_code=updated.barrier_code, com_b_target=updated.com_b_target, reason=updated.reason,
+        adapted_text=adapted
     )
 
 @router.get("/dashboard/{profile_id}", response_model=DashboardResponse)
@@ -92,9 +126,11 @@ def get_dashboard(profile_id: str, request: Request):
     rate = (len(completed) / total) if total > 0 else 0.0
     
     def to_resp(a):
+        adapted = AdaptedTextResponse(**a.adapted_text) if a.adapted_text else None
         return AssignmentResponse(
             assignment_id=a.id, intervention_id=a.intervention_id, status=a.status,
-            barrier_code=a.barrier_code, com_b_target=a.com_b_target, reason=a.reason
+            barrier_code=a.barrier_code, com_b_target=a.com_b_target, reason=a.reason,
+            adapted_text=adapted
         )
         
     return DashboardResponse(
