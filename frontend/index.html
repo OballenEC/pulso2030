@@ -511,7 +511,22 @@
         });
 
         function scrollToPending() {
-            document.getElementById('plan-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const planCard = document.getElementById('plan-card');
+            if (planCard) {
+                // 1. Hacer scroll hacia la tarjeta
+                planCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // 2. Resaltar la tarjeta temporalmente
+                planCard.style.transition = 'box-shadow 0.3s, border-color 0.3s';
+                planCard.style.boxShadow = '0 0 0 4px #38bdf8'; // Borde azul
+                planCard.style.borderColor = '#38bdf8';
+                
+                // 3. Quitar el resaltado
+                setTimeout(() => {
+                    planCard.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)';
+                    planCard.style.borderColor = 'var(--border)';
+                }, 2000);
+            }
         }
         function scrollToProgress() {
             const card = document.getElementById('progress-card');
