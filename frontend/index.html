@@ -3,198 +3,688 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PULSO 2030 - Prevención Inteligente</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React 18 -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <!-- Babel para JSX -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <title>PULSO 2030 | Seguimiento Preventivo</title>
     <style>
-        body { background-color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; }
+        /* --- ESTILOS GLOBALES --- */
+        :root {
+            --primary: #0369a1; --primary-light: #e0f2fe; --primary-dark: #075985;
+            --bg: #f8fafc; --surface: #ffffff; --text-main: #0f172a; --text-muted: #475569;
+            --success: #15803d; --success-light: #dcfce7; --border: #cbd5e1;
+            --warning: #b45309; --warning-light: #fef3c7;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); margin: 0; padding: 0; font-size: 18px; line-height: 1.6; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+        button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+        
+        /* --- HEADER & CARDS --- */
+        .header { text-align: center; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { color: var(--primary-dark); font-size: 32px; margin: 0; }
+        .badge-demo { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 0.5rem 1rem; border-radius: 9999px; font-size: 14px; font-weight: bold; }
+        .card { background: var(--surface); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 2rem; }
+        .card-title { font-size: 26px; font-weight: 700; margin-top: 0; margin-bottom: 1.5rem; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; }
+        
+        /* --- FORMULARIO --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-size: 18px; font-weight: 600; }
+        input, select { padding: 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 18px; outline: none; }
+        
+        /* --- BOTONES --- */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 1rem 1.5rem; border-radius: 8px; font-weight: 700; font-size: 18px; cursor: pointer; border: none; width: 100%; min-height: 48px; transition: all 0.2s; text-align: center; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary-light); }
+        
+        /* --- DASHBOARD Y BANNERS --- */
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start; }
+        .banner { background: var(--primary-light); border-left: 6px solid var(--primary); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; display: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .banner.active { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .banner-content h3 { margin: 0 0 0.5rem 0; color: var(--primary-dark); font-size: 22px; }
+        .banner-content p { margin: 0; color: var(--text-main); font-size: 16px; }
+        
+        .plan-box { background: #f0f9ff; border-left: 6px solid var(--primary); padding: 1.5rem; border-radius: 8px; }
+        .plan-steps { list-style: none; padding: 0; margin: 1rem 0; }
+        .plan-steps li { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-start; }
+        .step-num { background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; flex-shrink: 0; }
+        
+        .success-state { display: none; background: var(--surface); border: 2px solid var(--success); border-radius: 12px; padding: 2rem; text-align: center; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.15); margin-bottom: 2rem; }
+        .success-icon { color: var(--success); font-size: 48px; margin-bottom: 1rem; }
+        .success-title { font-size: 24px; font-weight: bold; margin-bottom: 1rem; color: var(--text-main); }
+        .success-msg { color: var(--success); font-weight: bold; margin-bottom: 1.5rem; }
+
+        .progress-bar-container { background: var(--border); height: 24px; border-radius: 9999px; overflow: hidden; margin: 1rem 0; }
+        .progress-bar-fill { background: var(--success); height: 100%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold; }
+
+        .timeline { border-left: 3px solid var(--border); margin-left: 1rem; padding-left: 1.5rem; margin-top: 1.5rem; }
+        .timeline-item { position: relative; margin-bottom: 1.5rem; }
+        .timeline-item::before { content: ''; position: absolute; left: -2.05rem; top: 0.25rem; width: 16px; height: 16px; border-radius: 50%; background: var(--border); border: 3px solid var(--surface); }
+        .timeline-item.completed::before { background: var(--success); }
+        .timeline-item.pending::before { background: var(--warning); }
+        .timeline-title { font-weight: 600; font-size: 18px; margin: 0 0 0.25rem 0; color: var(--text-main); }
+        .timeline-desc { font-size: 16px; color: var(--text-muted); margin: 0; }
+        .timeline-badge { font-size: 12px; padding: 2px 8px; border-radius: 12px; font-weight: bold; display: inline-block; margin-top: 0.5rem; }
+        .timeline-badge.completed { background: var(--success-light); color: var(--success); }
+        .timeline-badge.pending { background: var(--warning-light); color: var(--warning); }
+
+        details { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; margin-top: 1.5rem; }
+        summary { padding: 1rem; font-weight: bold; cursor: pointer; color: var(--primary-dark); }
+        details[open] summary { border-bottom: 1px solid var(--border); background: var(--primary-light); }
+        .details-content { padding: 1.5rem; font-size: 16px; }
+        .details-content ul { padding-left: 1.5rem; margin: 0; color: var(--text-muted); }
+
+        details.gamification { margin-top: 0; border: none; background: transparent; }
+        details.gamification summary { background: var(--primary-light); border-radius: 8px; padding: 1rem; }
+        .stats-row { display: flex; gap: 1rem; margin-top: 1rem; }
+        .stat-box { flex: 1; background: var(--surface); padding: 1rem; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+        .stat-value { font-size: 32px; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+        .stat-label { font-size: 14px; color: var(--text-muted); margin-top: 0.5rem; font-weight: 600; text-transform: uppercase; }
+
+        /* --- VISTA DE IMPRESION --- */
+        #view-consulta { display: none; background: white; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .consulta-header { border-bottom: 3px solid var(--primary); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; }
+        .consulta-header h1 { color: var(--primary-dark); margin: 0; font-size: 28px; }
+        .consulta-section { margin-bottom: 2rem; }
+        .consulta-section h3 { font-size: 20px; color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .consulta-footer { margin-top: 3rem; font-size: 14px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 1rem; }
+
+        /* --- PANELES OSCUROS (PULSO CONNECT Y REMINDERS) --- */
+        .dark-panel { background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 2rem; margin-top: 2rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .dark-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 1rem; }
+        .dark-header h2 { margin: 0; font-size: 24px; color: #38bdf8; display: flex; align-items: center; gap: 0.5rem; }
+        .badge-aws { background: #334155; color: #94a3b8; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        
+        /* IoT Flow */
+        .flow-container { display: flex; align-items: center; justify-content: space-between; margin: 2rem 0; gap: 0.5rem; }
+        .flow-node { flex: 1; background: #1e293b; border: 2px solid #334155; border-radius: 8px; padding: 1rem 0.5rem; text-align: center; transition: all 0.3s; position: relative; }
+        .flow-node .icon { font-size: 24px; display: block; margin-bottom: 0.5rem; }
+        .flow-node .title { font-weight: bold; font-size: 14px; color: #e2e8f0; }
+        .flow-node .subtitle { font-size: 11px; color: #94a3b8; display: block; margin-top: 0.25rem; }
+        .flow-arrow { color: #475569; font-size: 20px; font-weight: bold; transition: color 0.3s; }
+        .flow-node.active { border-color: #38bdf8; background: #0c4a6e; transform: scale(1.05); box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .flow-node.active .title, .flow-node.active .icon { color: #38bdf8; }
+        .flow-arrow.active { color: #38bdf8; }
+
+        /* Telemetry & Reminders Panels */
+        .status-panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; transition: all 0.3s; }
+        .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 0.5rem; }
+        .status-title { font-size: 18px; font-weight: bold; color: #e2e8f0; margin: 0; }
+        .status-badge { background: #334155; color: #94a3b8; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status-badge.processing { background: #854d0e; color: #fef08a; }
+        .status-badge.success { background: #166534; color: #bbf7d0; }
+        .status-badge.error { background: #991b1b; color: #fecaca; }
+        
+        .status-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 15px; }
+        .status-label { color: #94a3b8; }
+        .status-value { color: #38bdf8; font-weight: bold; font-family: monospace; }
+        .local-label { display: block; margin-top: 1rem; font-size: 12px; font-weight: bold; color: #fbbf24; text-align: center; background: #422006; padding: 0.5rem; border-radius: 4px; }
+        .json-container { margin-top: 1rem; display: none; }
+        .json-box { background: #0f172a; padding: 1rem; border: 1px solid #334155; border-radius: 8px; font-family: monospace; font-size: 14px; color: #a5b4fc; overflow-x: auto; white-space: pre-wrap; }
+
+        /* Notification Preview */
+        .notif-preview { background: #ffffff; color: #1e293b; border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-left: 4px solid #0284c7; }
+        .notif-preview h4 { margin: 0 0 0.5rem 0; font-size: 16px; color: #0f172a; }
+        .notif-preview p { margin: 0; font-size: 15px; color: #475569; }
+
+        /* Form inside dark panel */
+        .dark-form { display: flex; gap: 1rem; align-items: flex-end; margin-top: 1rem; }
+        .dark-form .form-group { flex: 1; }
+        .dark-form label { color: #cbd5e1; font-size: 14px; }
+        .dark-form input { background: #0f172a; border-color: #334155; color: white; }
+        
+        /* --- ACORDEÓN AWS --- */
+        .aws-accordion { margin-top: 2rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+        .aws-accordion summary { padding: 1.5rem; font-size: 20px; font-weight: bold; color: var(--primary-dark); cursor: pointer; background: var(--primary-light); list-style: none; display: flex; justify-content: space-between; align-items: center; outline: none; }
+        .aws-accordion summary::-webkit-details-marker { display: none; }
+        .aws-accordion summary::after { content: "▼"; font-size: 14px; transition: transform 0.3s; }
+        .aws-accordion[open] summary::after { transform: rotate(180deg); }
+        .aws-accordion[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 1px solid #334155; }
+        .aws-accordion-content { padding: 2rem; background: #0f172a; }
+        
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
+        .toast { background: #1e293b; color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: flex; align-items: flex-start; gap: 1rem; border-left: 4px solid var(--success); transform: translateY(100px); opacity: 0; transition: all 0.3s ease; max-width: 350px; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-icon { font-size: 24px; line-height: 1; }
+        .toast-content h4 { margin: 0 0 0.25rem 0; font-size: 16px; font-weight: bold; }
+        .toast-content p { margin: 0; font-size: 14px; color: #94a3b8; }
+        .toast-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 18px; padding: 0; margin-left: auto; }
+
+        @media (max-width: 768px) { .dashboard-grid, .form-grid, .flow-container, .dark-form { grid-template-columns: 1fr; flex-direction: column; } .flow-arrow { transform: rotate(90deg); margin: 0.5rem 0; } }
+
+        @media print {
+            body * { visibility: hidden; }
+            #view-consulta, #view-consulta * { visibility: visible; }
+            #view-consulta { position: absolute; left: 0; top: 0; width: 100%; padding: 0; box-shadow: none; display: block !important; }
+            .no-print { display: none !important; }
+        }
     </style>
 </head>
 <body>
-    <div id="root"></div>
+    <div class="container">
+        <div class="header no-print" id="main-header">
+            <h1>PULSO 2030</h1>
+            <span class="badge-demo">Entorno de Demostración Sintética</span>
+        </div>
 
-    <script type="text/babel">
-        const { useState } = React;
-        const API_BASE = "http://127.0.0.1:8000/v1";
+        <!-- FORMULARIO INICIAL -->
+        <div id="form-container" class="card no-print">
+            <h2 class="card-title">Registro de Perfil</h2>
+            <form id="profileForm">
+                <div class="form-grid">
+                    <div class="form-group"><label>Edad</label><input type="number" id="age" value="48" required></div>
+                    <div class="form-group"><label>Antecedente ECV</label><select id="family_history"><option value="no">No</option><option value="yes">Sí</option></select></div>
+                    <div class="form-group"><label>Presión Sistólica</label><input type="number" id="systolic" value="145"></div>
+                    <div class="form-group"><label>Barrera Conductual</label><select id="barrier"><option value="fear">Miedo/Ansiedad</option><option value="no_time">Falta de tiempo</option></select></div>
+                </div>
+                <button type="submit" id="submitBtn" class="btn btn-primary" style="margin-top:1.5rem;">Evaluar y Generar Plan</button>
+            </form>
+        </div>
 
-        function App() {
-            const [step, setStep] = useState('form');
-            const [loading, setLoading] = useState(false);
-            const [result, setResult] = useState(null);
-            const [completed, setCompleted] = useState(false);
+        <!-- DASHBOARD PRINCIPAL -->
+        <div id="dashboard-container" style="display:none;">
+            
+            <div id="pending-banner" class="banner no-print">
+                <div class="banner-content">
+                    <h3>⏳ Tu siguiente paso</h3>
+                    <p>Tienes <strong id="banner-count">0</strong> acción(es) preventiva(s) pendiente(s). Puedes completarla cuando estés preparado.</p>
+                </div>
+                <button onclick="scrollToPending()" class="btn btn-primary" style="width: auto; min-width: 200px;">Ver acción pendiente</button>
+            </div>
 
-            const handleSubmit = async (e) => {
-                e.preventDefault();
-                setLoading(true);
-                const form = e.target;
-                const formData = {
-                    age: Number(form.age.value),
-                    family_history: form.family_history.value === 'yes' ? ['premature_cvd'] : [],
-                    last_systolic: Number(form.systolic.value) || null,
-                    barriers: [form.barrier.value],
-                    physical_activity: 'moderate',
-                    diet_pattern: 'fair',
-                    tobacco: 'never',
-                    sleep_quality: 'fair'
-                };
-
-                try {
-                    // 1. Crear perfil
-                    const profRes = await fetch(`${API_BASE}/profiles`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(formData)
-                    });
-                    const profile = await profRes.json();
-
-                    // 2. Evaluar
-                    const evalRes = await fetch(`${API_BASE}/assessments`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ profile_id: profile.profile_id })
-                    });
-                    const assessment = await evalRes.json();
-
-                    // 3. Asignar (IA)
-                    const assignRes = await fetch(`${API_BASE}/assignments`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            profile_id: profile.profile_id,
-                            assessment_id: assessment.assessment_id,
-                            barriers: formData.barriers
-                        })
-                    });
-                    
-                    if (!assignRes.ok) {
-                        const errData = await assignRes.json();
-                        throw new Error(errData.detail || "No se pudo asignar la intervención");
-                    }
-                    
-                    const assignment = await assignRes.json();
-                    setResult(assignment);
-                    setStep('result');
-                } catch (err) {
-                    alert("Error conectando con la API: " + err.message + "\n\nAsegúrate de que el backend esté corriendo (uvicorn app.main:app).");
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            const handleComplete = async () => {
-                if (!result) return;
-                try {
-                    await fetch(`${API_BASE}/assignments/${result.assignment_id}`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ status: "completed" })
-                    });
-                    setCompleted(true);
-                } catch (err) {
-                    alert("Error al completar la acción.");
-                }
-            };
-
-            return (
-                <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
-                    <div className="max-w-3xl mx-auto">
-                        
-                        <div className="text-center mb-10">
-                            <h1 className="text-4xl font-extrabold text-sky-800 tracking-tight">PULSO 2030</h1>
-                            <p className="mt-2 text-lg text-slate-600">Tu futuro comienza antes de los síntomas.</p>
+            <div class="dashboard-grid no-print">
+                <div>
+                    <div id="success-state" class="success-state">
+                        <div class="success-icon">✔</div>
+                        <div class="success-title">Acción completada</div>
+                        <div class="success-msg">Buen trabajo. Tu seguimiento continúa.</div>
+                        <div class="success-actions">
+                            <button onclick="scrollToProgress()" class="btn btn-outline">Ver mi progreso</button>
                         </div>
+                    </div>
 
-                        {step === 'form' && (
-                            <div className="bg-white shadow-xl rounded-2xl p-8">
-                                <h2 className="text-2xl font-bold mb-6 text-slate-800">Perfil Preventivo</h2>
-                                <form onSubmit={handleSubmit} className="space-y-6">
-                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700">Edad</label>
-                                            <input name="age" type="number" required defaultValue={48} className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700">Antecedente familiar de ECV</label>
-                                            <select name="family_history" className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500">
-                                                <option value="no">No</option>
-                                                <option value="yes">Sí</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700">Presión Sistólica (opcional)</label>
-                                            <input name="systolic" type="number" defaultValue={145} className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-slate-700">Principal barrera</label>
-                                            <select name="barrier" className="mt-1 block w-full rounded-md border-slate-300 shadow-sm p-2 border focus:border-sky-500 focus:ring-sky-500">
-                                                <option value="fear">Miedo o ansiedad</option>
-                                                <option value="no_time">Falta de tiempo</option>
-                                                <option value="no_money">Restricción económica</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <button type="submit" disabled={loading} className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 transition-colors">
-                                        {loading ? 'Procesando...' : 'Generar Evaluación'}
-                                    </button>
-                                </form>
+                    <div class="card" id="plan-card">
+                        <h2 class="card-title">Tu Plan de Acción</h2>
+                        <div class="plan-box">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                                <h3 id="planTitle" style="margin-top:0; flex: 1;"></h3>
+                                <button id="ttsBtn" class="btn btn-outline" style="width: auto; padding: 0.5rem 1rem; font-size: 16px; min-height: 48px;" aria-label="Escuchar el plan de acción en voz alta">
+                                    🔊 Escuchar mi plan
+                                </button>
                             </div>
-                        )}
+                            <p id="planDesc" style="color:var(--text-muted);"></p>
+                            <ul class="plan-steps" id="planSteps"></ul>
+                        </div>
+                        <button id="completeBtn" class="btn btn-success" style="margin-top:1.5rem;">✅ Registrar Cumplimiento</button>
+                    </div>
 
-                        {step === 'result' && result && (
-                            <div className="bg-white shadow-xl rounded-2xl p-8">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h2 className="text-2xl font-bold text-slate-800">Tu Plan Preventivo</h2>
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-sky-100 text-sky-800">
-                                        {result.com_b_target.replace('_', ' ')}
-                                    </span>
-                                </div>
-                                
-                                <div className="bg-slate-50 rounded-xl p-6 mb-6 border border-slate-100">
-                                    <h3 className="text-xl font-bold text-sky-800 mb-2">{result.adapted_text.headline}</h3>
-                                    <p className="text-slate-600 mb-4">{result.adapted_text.why_this_matters}</p>
-                                    <ul className="space-y-2 mb-4">
-                                        {result.adapted_text.action_steps.map((s, i) => (
-                                            <li key={i} className="flex items-start">
-                                                <span className="flex-shrink-0 h-6 w-6 flex items-center justify-center rounded-full bg-sky-600 text-white text-xs font-bold mr-3">{i+1}</span>
-                                                <span className="text-slate-700">{s}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <div className="text-sm text-slate-500 italic bg-white p-3 rounded border border-slate-200">
-                                        <strong>Intención:</strong> {result.adapted_text.implementation_intention.when} en {result.adapted_text.implementation_intention.where}.
-                                    </div>
-                                </div>
+                    <div class="card" id="progress-card">
+                        <h2 class="card-title">Progreso de Cumplimiento</h2>
+                        <p>Has completado <strong id="completedCount">0</strong> de <strong id="totalCount">0</strong> acciones asignadas.</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="progressFill" style="width: 0%;">0%</div>
+                        </div>
+                        
+                        <button id="btn-consulta" class="btn btn-primary" style="margin-top:1rem; background:#0284c7;">📄 Preparar resumen para mi consulta</button>
 
-                                <div className="flex items-center justify-between border-t border-slate-200 pt-6">
-                                    <div>
-                                        <p className="text-sm text-slate-500">Tasa de Cierre de Brecha</p>
-                                        <p className="text-3xl font-extrabold text-sky-800">{completed ? '100%' : '0%'}</p>
-                                    </div>
-                                    {!completed ? (
-                                        <button onClick={handleComplete} className="py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors">
-                                            Marcar como completado
-                                        </button>
-                                    ) : (
-                                        <div className="text-green-600 font-bold flex items-center gap-2">
-                                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                            ¡Acción completada!
-                                        </div>
-                                    )}
-                                </div>
+                        <details id="transparency-details">
+                            <summary>🔍 ¿Por qué me recomiendan esto? (Transparencia)</summary>
+                            <div class="details-content">
+                                <ul id="whyList"></ul>
+                                <p style="font-size:14px; margin-top:1rem; font-style:italic;">* El motor determinista seleccionó esta acción. La IA solo redactó el texto.</p>
                             </div>
-                        )}
+                        </details>
+                    </div>
+
+                    <div class="card" id="timeline-card">
+                        <h2 class="card-title">Actividad de seguimiento</h2>
+                        <p style="font-size: 16px; color: var(--text-muted);">Historial de acciones registradas en esta sesión.</p>
+                        <div class="timeline" id="timelineList"></div>
                     </div>
                 </div>
-            );
+
+                <div>
+                    <details class="gamification" open>
+                        <summary>🏆 Pulso Activo (Opcional)</summary>
+                        <div class="stats-row">
+                            <div class="stat-box"><div class="stat-value" id="pointsVal">0</div><div class="stat-label">Puntos</div></div>
+                            <div class="stat-box"><div class="stat-value" id="badgeVal">-</div><div class="stat-label">Nivel</div></div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            
+<details class="aws-accordion no-print">
+    <summary>Ver arquitectura técnica AWS (Para Evaluadores)</summary>
+    <div class="aws-accordion-content">
+        <!-- PULSO CONNECT (IoT SIMULATOR) -->
+            <div class="dark-panel no-print">
+                <div class="dark-header">
+                    <h2>🔌 PULSO CONNECT</h2>
+                    <span class="badge-aws">Arquitectura Propuesta</span>
+                </div>
+                <p style="color: #cbd5e1; margin-bottom: 1.5rem;">Simulación local de recepción de telemetría.</p>
+                <button id="simulateBtn" class="btn btn-primary" style="background: #0284c7; margin-bottom: 2rem;">▶ Simular Recepción de Evento IoT</button>
+                
+                <div class="flow-container" id="flowChart">
+                    <div class="flow-node" id="node-1"><span class="icon">📱</span><span class="title">BLE Device</span><span class="subtitle">Simulación</span></div>
+                    <div class="flow-arrow" id="arrow-1">→</div>
+                    <div class="flow-node" id="node-2"><span class="icon">📲</span><span class="title">Gateway</span><span class="subtitle">Simulación</span></div>
+                    <div class="flow-arrow" id="arrow-2">→</div>
+                    <div class="flow-node" id="node-3"><span class="icon">☁️</span><span class="title">AWS IoT</span><span class="subtitle">Propuesto</span></div>
+                    <div class="flow-arrow" id="arrow-3">→</div>
+                    <div class="flow-node" id="node-4"><span class="icon">⚡</span><span class="title">Lambda</span><span class="subtitle">Propuesto</span></div>
+                    <div class="flow-arrow" id="arrow-4">→</div>
+                    <div class="flow-node" id="node-5"><span class="icon">💻</span><span class="title">PULSO</span><span class="subtitle">Frontend</span></div>
+                </div>
+
+                <div class="status-panel" id="telemetryPanel">
+                    <div class="status-header">
+                        <h3 class="status-title">Estado de telemetría</h3>
+                        <span class="status-badge" id="telemetryBadge">Esperando evento</span>
+                    </div>
+                    <div id="telemetryData" style="display: none;">
+                        <div class="status-row"><span class="status-label">ID del Evento:</span> <span class="status-value" id="t-event-id">-</span></div>
+                        <div class="status-row"><span class="status-label">Origen:</span> <span class="status-value" style="color:#fbbf24;">SYNTHETIC</span></div>
+                        <div class="status-row"><span class="status-label">Transporte:</span> <span class="status-value">SIMULATED</span></div>
+                        <button id="toggleJsonBtn" class="btn btn-outline" style="margin-top:1rem; padding:0.5rem; font-size:14px; border-color:#334155; color:#94a3b8;">Ver payload JSON</button>
+                        <div class="json-container" id="jsonContainer"><pre class="json-box" id="jsonOutput"></pre></div>
+                        <span class="local-label">SIMULACIÓN LOCAL — NO CONECTADA A AWS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PULSO REMINDERS (EventBridge + SNS Simulation) -->
+            <div class="dark-panel no-print" style="margin-top: 2rem;">
+                <div class="dark-header">
+                    <h2>⏰ PULSO REMINDERS</h2>
+                    <span class="badge-aws">Arquitectura Propuesta</span>
+                </div>
+                <p style="color: #cbd5e1; margin-bottom: 1.5rem;">Simulación de recordatorios preventivos con EventBridge Scheduler y Amazon SNS.</p>
+                
+                <div class="dark-form">
+                    <div class="form-group">
+                        <label for="reminderTime">Hora del recordatorio para mañana:</label>
+                        <input type="time" id="reminderTime" value="09:00">
+                    </div>
+                    <button id="simulateReminderBtn" class="btn btn-primary" style="background: #0284c7; width: auto; min-width: 200px;">Simular programación</button>
+                </div>
+
+                <div id="reminderResult" style="display: none; margin-top: 2rem;">
+                    <div class="status-panel" style="margin-top: 0;">
+                        <div class="status-header">
+                            <h3 class="status-title">Simulación de programación completada</h3>
+                            <span class="status-badge success">Simulación Local</span>
+                        </div>
+                        <div class="status-row"><span class="status-label">Event ID:</span> <span class="status-value" id="r-event-id">-</span></div>
+                        <div class="status-row"><span class="status-label">Schedule ID:</span> <span class="status-value" id="r-schedule-id">-</span></div>
+                        <div class="status-row"><span class="status-label">Programado para:</span> <span class="status-value" id="r-scheduled-at">-</span></div>
+                        <div class="status-row"><span class="status-label">Zona Horaria:</span> <span class="status-value">America/Mexico_City</span></div>
+                        <div class="status-row"><span class="status-label">Estado:</span> <span class="status-value" style="color:#4ade80;">SIMULATION_CREATED</span></div>
+                    </div>
+
+                    <!-- Flujo de EventBridge + SNS -->
+                    <div class="flow-container" style="margin: 1.5rem 0;">
+                        <div class="flow-node"><span class="icon">⏱️</span><span class="title">EventBridge</span><span class="subtitle">PROPUESTA AWS</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node"><span class="icon">⚡</span><span class="title">AWS Lambda</span><span class="subtitle">PROPUESTA AWS</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node"><span class="icon">📢</span><span class="title">Amazon SNS</span><span class="subtitle">PROPUESTA AWS</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node"><span class="icon">📱</span><span class="title">Notificación</span><span class="subtitle">Vista previa</span></div>
+                    </div>
+
+                    <div class="notif-preview">
+                        <h4>Vista previa de la notificación</h4>
+                        <p>"Recuerda que tienes una acción preventiva pendiente en PULSO 2030. Puedes continuar con tu siguiente paso cuando estés preparado."</p>
+                        <p style="font-size: 12px; color: #64748b; margin-top: 0.5rem; font-style: italic;">* No se ha enviado ningún mensaje real.</p>
+                    </div>
+
+                    <button id="toggleReminderJsonBtn" class="btn btn-outline" style="margin-top:1rem; padding:0.5rem; font-size:14px; border-color:#334155; color:#94a3b8;">Ver payload JSON</button>
+                    <div class="json-container" id="reminderJsonContainer"><pre class="json-box" id="reminderJsonOutput"></pre></div>
+                    <span class="local-label">SIMULACIÓN LOCAL — NO CONECTADA A AWS</span>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+</details>
+
+<!-- PULSO CONSULTA (PDF) -->
+        <div id="view-consulta">
+            <div class="consulta-header">
+                <div>
+                    <h1>PULSO 2030</h1>
+                    <p style="margin:0; color: var(--text-muted);">Resumen de Seguimiento para Consulta Médica</p>
+                </div>
+                <div style="text-align: right; font-size: 14px; color: var(--text-muted);">
+                    <p style="margin:0;"><strong>Fecha:</strong> <span id="c-date"></span></p>
+                    <p style="margin:0;"><strong>ID Paciente:</strong> <span id="c-profile"></span></p>
+                </div>
+            </div>
+            <div class="consulta-section">
+                <h3>1. Estado del Seguimiento</h3>
+                <p><strong>Acciones asignadas:</strong> <span id="c-total"></span></p>
+                <p><strong>Acciones completadas:</strong> <span id="c-completed" style="color: var(--success); font-weight: bold;"></span></p>
+                <p><strong>Adherencia:</strong> <span id="c-rate"></span>%</p>
+            </div>
+            <div class="consulta-section">
+                <h3>2. Recomendación Actual</h3>
+                <p><strong>Acción preventiva:</strong> <span id="c-plan-title"></span></p>
+                <p><strong>Barrera conductual (COM-B):</strong> <span id="c-comb"></span></p>
+                <p><strong>Reglas clínicas activadas:</strong> <span id="c-rules"></span></p>
+            </div>
+            <div class="consulta-section">
+                <h3>3. Trazabilidad y Origen</h3>
+                <p><em>Este resumen ha sido generado por el motor determinista de PULSO 2030 a partir de las acciones registradas por el paciente. El texto de la recomendación puede haber sido redactado por un modelo de lenguaje (Bedrock/TemplateAI), pero la decisión clínica proviene exclusivamente de las reglas activadas.</em></p>
+            </div>
+            <div class="consulta-footer">
+                <p><strong>Aviso Legal:</strong> Este documento es un resumen de seguimiento conductual generado por PULSO 2030. No constituye diagnóstico, interpretación clínica ni sustituye una valoración profesional.</p>
+            </div>
+            <div class="no-print" style="margin-top: 3rem; display: flex; gap: 1rem;">
+                <button onclick="window.print()" class="btn btn-primary">🖨️ Imprimir / Guardar PDF</button>
+                <button onclick="closeConsulta()" class="btn btn-outline">← Volver al Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-container">
+        <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+            <span class="toast-icon">✅</span>
+            <div class="toast-content">
+                <h4 id="toastTitle">Simulación completada</h4>
+                <p id="toastDesc">Evento sintético registrado en la demostración local.</p>
+            </div>
+            <button class="toast-close" onclick="hideToast()" aria-label="Cerrar notificación">✕</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000/v1";
+        let profileId = null;
+        let assignmentId = null;
+
+        // --- LÓGICA PRINCIPAL DEL DASHBOARD ---
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = "Procesando...";
+            btn.disabled = true;
+
+            const payload = {
+                age: Number(document.getElementById('age').value),
+                family_history: document.getElementById('family_history').value === 'yes' ? ['premature_cvd'] : [],
+                last_systolic: Number(document.getElementById('systolic').value) || null,
+                barriers: [document.getElementById('barrier').value],
+                physical_activity: 'moderate', diet_pattern: 'fair', tobacco: 'never', sleep_quality: 'fair'
+            };
+
+            try {
+                const res1 = await fetch(`${API_BASE}/profiles`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                const profile = await res1.json();
+                profileId = profile.profile_id;
+
+                const res2 = await fetch(`${API_BASE}/assessments`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ profile_id: profileId }) });
+                const assessment = await res2.json();
+
+                const res3 = await fetch(`${API_BASE}/assignments`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ profile_id: profileId, assessment_id: assessment.assessment_id, barriers: payload.barriers }) });
+                const assignment = await res3.json();
+                assignmentId = assignment.assignment_id;
+
+                document.getElementById('planTitle').textContent = assignment.adapted_text.headline;
+                document.getElementById('planDesc').textContent = assignment.adapted_text.why_this_matters;
+                const stepsList = document.getElementById('planSteps');
+                stepsList.innerHTML = '';
+                assignment.adapted_text.action_steps.forEach((s, i) => {
+                    stepsList.innerHTML += `<li><span class="step-num">${i+1}</span> <span>${s}</span></li>`;
+                });
+
+                const whyList = document.getElementById('whyList');
+                whyList.innerHTML = '';
+                assessment.findings.forEach(f => whyList.innerHTML += `<li><strong>Hallazgo:</strong> ${f.message}</li>`);
+                const firedRules = assessment.trace.filter(t => t.fired).map(r => r.rule_id).join(', ');
+                if(firedRules) whyList.innerHTML += `<li><strong>Reglas del motor:</strong> ${firedRules}</li>`;
+                whyList.innerHTML += `<li><strong>Barrera COM-B:</strong> ${assignment.barrier_code}</li>`;
+
+                document.getElementById('form-container').style.display = 'none';
+                document.getElementById('dashboard-container').style.display = 'block';
+
+                await refreshDashboard();
+            } catch (err) {
+                alert("Error: " + err.message);
+                btn.textContent = "Evaluar y Generar Plan";
+                btn.disabled = false;
+            }
+        });
+
+        async function refreshDashboard() {
+            const res = await fetch(`${API_BASE}/dashboard/${profileId}`);
+            const data = await res.json();
+
+            const pending = data.pending_actions || [];
+            const completed = data.completed_actions || [];
+            const total = pending.length + completed.length;
+            
+            document.getElementById('completedCount').textContent = completed.length;
+            document.getElementById('totalCount').textContent = total;
+            const pct = total > 0 ? Math.round((completed.length / total) * 100) : 0;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressFill').textContent = pct + '%';
+
+            const points = completed.length * 20;
+            document.getElementById('pointsVal').textContent = points;
+            document.getElementById('badgeVal').textContent = points >= 20 ? "Bronce" : "-";
+
+            const banner = document.getElementById('pending-banner');
+            if (pending.length > 0) {
+                banner.classList.add('active');
+                document.getElementById('banner-count').textContent = pending.length;
+                document.getElementById('success-state').style.display = 'none';
+                document.getElementById('plan-card').style.display = 'block';
+            } else {
+                banner.classList.remove('active');
+                document.getElementById('success-state').style.display = 'block';
+                document.getElementById('plan-card').style.display = 'none';
+            }
+
+            const timeline = document.getElementById('timelineList');
+            timeline.innerHTML = '';
+            completed.forEach(a => {
+                timeline.innerHTML += `<div class="timeline-item completed"><h4 class="timeline-title">${a.intervention_id}</h4><p class="timeline-desc">Acción completada</p><span class="timeline-badge completed">Completada</span></div>`;
+            });
+            pending.forEach(a => {
+                timeline.innerHTML += `<div class="timeline-item pending"><h4 class="timeline-title">${a.intervention_id}</h4><p class="timeline-desc">Acción pendiente</p><span class="timeline-badge pending">Pendiente</span></div>`;
+            });
+            if (total === 0) timeline.innerHTML = '<p style="color:var(--text-muted);">No hay acciones registradas.</p>';
         }
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+        document.getElementById('completeBtn').addEventListener('click', async () => {
+            if (!assignmentId) return;
+            try {
+                await fetch(`${API_BASE}/assignments/${assignmentId}`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ status: "completed" }) });
+                await refreshDashboard();
+            } catch (err) { alert("Error al guardar."); }
+        });
+
+        function scrollToPending() {
+            document.getElementById('plan-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function scrollToProgress() {
+            const card = document.getElementById('progress-card');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.transition = 'box-shadow 0.3s'; card.style.boxShadow = '0 0 0 4px #38bdf8';
+            setTimeout(() => { card.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }, 2000);
+        }
+
+        // --- PULSO CONSULTA ---
+        document.getElementById('btn-consulta').addEventListener('click', () => {
+            document.getElementById('c-date').textContent = new Date().toLocaleString();
+            document.getElementById('c-profile').textContent = profileId;
+            document.getElementById('c-total').textContent = document.getElementById('totalCount').textContent;
+            document.getElementById('c-completed').textContent = document.getElementById('completedCount').textContent;
+            document.getElementById('c-rate').textContent = document.getElementById('progressFill').textContent.replace('%','');
+            document.getElementById('c-plan-title').textContent = document.getElementById('planTitle').textContent;
+            
+            let comb = "No disponible", rules = "No disponible";
+            document.querySelectorAll('#whyList li').forEach(li => {
+                if (li.textContent.includes('Barrera COM-B')) comb = li.textContent.replace('Barrera COM-B:', '').trim();
+                if (li.textContent.includes('Reglas del motor')) rules = li.textContent.replace('Reglas del motor:', '').trim();
+            });
+            document.getElementById('c-comb').textContent = comb;
+            document.getElementById('c-rules').textContent = rules;
+
+            document.getElementById('dashboard-container').style.display = 'none';
+            document.getElementById('main-header').style.display = 'none';
+            document.getElementById('view-consulta').style.display = 'block';
+            window.scrollTo(0, 0);
+        });
+        function closeConsulta() {
+            document.getElementById('view-consulta').style.display = 'none';
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('dashboard-container').style.display = 'block';
+        }
+
+        // --- TEXT TO SPEECH (ACCESIBILIDAD) ---
+        let ttsUtterance = null;
+        document.getElementById('ttsBtn').addEventListener('click', () => {
+            if ('speechSynthesis' in window) {
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                    document.getElementById('ttsBtn').textContent = "🔊 Escuchar mi plan";
+                    return;
+                }
+                
+                const title = document.getElementById('planTitle').textContent;
+                const desc = document.getElementById('planDesc').textContent;
+                const steps = Array.from(document.querySelectorAll('#planSteps li'))
+                                   .map(li => li.textContent.replace(/^\d/, '').trim())
+                                   .join('. ');
+                                   
+                if (!title || title.trim() === '') return;
+                
+                const textToRead = `Tu plan de acción es: ${title}. ${desc}. Los pasos son: ${steps}`;
+                ttsUtterance = new SpeechSynthesisUtterance(textToRead);
+                
+                // Buscar voz en español
+                const voices = window.speechSynthesis.getVoices();
+                const esVoice = voices.find(v => v.lang.includes('es-MX')) || voices.find(v => v.lang.includes('es-ES'));
+                if (esVoice) ttsUtterance.voice = esVoice;
+                
+                ttsUtterance.lang = 'es-MX';
+                ttsUtterance.rate = 0.9;
+                ttsUtterance.pitch = 1;
+                
+                ttsUtterance.onstart = () => { document.getElementById('ttsBtn').textContent = "⏹ Detener lectura"; };
+                ttsUtterance.onend = () => { document.getElementById('ttsBtn').textContent = "🔊 Escuchar mi plan"; };
+                ttsUtterance.onerror = () => { document.getElementById('ttsBtn').textContent = "🔊 Escuchar mi plan"; };
+                
+                window.speechSynthesis.speak(ttsUtterance);
+            } else {
+                showToast("No soportado", "Tu navegador no soporta la lectura en voz alta.", true);
+            }
+        });
+
+        // --- PULSO CONNECT (IoT) ---
+        document.getElementById('simulateBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('simulateBtn');
+            const badge = document.getElementById('telemetryBadge');
+            const dataPanel = document.getElementById('telemetryData');
+            btn.disabled = true; btn.textContent = "Procesando simulación...";
+            badge.textContent = "Procesando..."; badge.className = "status-badge processing"; dataPanel.style.display = 'none';
+
+            const nodes = [1, 2, 3, 4, 5].map(i => document.getElementById(`node-${i}`));
+            nodes.forEach(n => n.classList.remove('active'));
+            const delay = ms => new Promise(res => setTimeout(res, ms));
+
+            try {
+                for (let i = 0; i < nodes.length; i++) {
+                    nodes[i].classList.add('active'); await delay(500);
+                    if (i < nodes.length - 1) nodes[i].classList.remove('active');
+                }
+                const eventId = `DEMO-EVENT-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
+                const iotEvent = { event_id: eventId, event_type: "measurement_received", device_id: "BLE-DEMO-01", gateway: "MOBILE_GATEWAY_SIMULATED", timestamp: new Date().toISOString(), data_origin: "SYNTHETIC", transport: "SIMULATED" };
+                
+                badge.textContent = "Evento recibido"; badge.className = "status-badge success"; dataPanel.style.display = 'block';
+                document.getElementById('t-event-id').textContent = eventId;
+                document.getElementById('jsonOutput').textContent = JSON.stringify(iotEvent, null, 2);
+                showToast("Simulación completada", "Evento sintético registrado en la demostración local.");
+            } catch (error) {
+                badge.textContent = "Error de simulación"; badge.className = "status-badge error";
+            } finally {
+                btn.textContent = "▶ Simular Recepción de Evento IoT"; btn.disabled = false;
+            }
+        });
+
+        document.getElementById('toggleJsonBtn').addEventListener('click', function() {
+            const container = document.getElementById('jsonContainer');
+            const isVisible = container.style.display === 'block';
+            container.style.display = isVisible ? 'none' : 'block';
+            this.textContent = isVisible ? "Ver payload JSON" : "Ocultar payload";
+        });
+
+        // --- PULSO REMINDERS (EventBridge + SNS) ---
+        document.getElementById('simulateReminderBtn').addEventListener('click', () => {
+            const timeInput = document.getElementById('reminderTime').value;
+            if (!timeInput) { showToast("Error", "Por favor selecciona una hora válida.", true); return; }
+
+            // Calcular mañana
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const [hours, minutes] = timeInput.split(':');
+            tomorrow.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+
+            const eventId = `EVT-REMINDER-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
+            const scheduleId = `SCHED-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`;
+            
+            const reminderPayload = {
+                event_id: eventId,
+                schedule_id: scheduleId,
+                event_type: "preventive_action_reminder",
+                schedule_type: "ONE_TIME",
+                scheduled_at: tomorrow.toISOString(),
+                timezone: "America/Mexico_City",
+                target_service: "AWS_LAMBDA_PROPOSED",
+                notification_service: "AMAZON_SNS_PROPOSED",
+                data_origin: "SYNTHETIC",
+                transport: "SIMULATED",
+                status: "SIMULATION_CREATED"
+            };
+
+            // Mostrar resultados
+            document.getElementById('r-event-id').textContent = eventId;
+            document.getElementById('r-schedule-id').textContent = scheduleId;
+            document.getElementById('r-scheduled-at').textContent = tomorrow.toLocaleString();
+            document.getElementById('reminderJsonOutput').textContent = JSON.stringify(reminderPayload, null, 2);
+            document.getElementById('reminderResult').style.display = 'block';
+            
+            // Toast y limpiar vista JSON
+            document.getElementById('reminderJsonContainer').style.display = 'none';
+            document.getElementById('toggleReminderJsonBtn').textContent = "Ver payload JSON";
+            showToast("Simulación creada", "Programación sintética generada para mañana.");
+        });
+
+        document.getElementById('toggleReminderJsonBtn').addEventListener('click', function() {
+            const container = document.getElementById('reminderJsonContainer');
+            const isVisible = container.style.display === 'block';
+            container.style.display = isVisible ? 'none' : 'block';
+            this.textContent = isVisible ? "Ver payload JSON" : "Ocultar payload";
+        });
+
+        // --- UTILS (Toasts) ---
+        function showToast(title, desc, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastDesc').textContent = desc;
+            toast.style.borderLeftColor = isError ? "#ef4444" : "#15803d";
+            document.getElementById('toast').querySelector('.toast-icon').textContent = isError ? "⚠️" : "✅";
+            toast.classList.add('show');
+            setTimeout(() => { hideToast(); }, 5000);
+        }
+        function hideToast() { document.getElementById('toast').classList.remove('show'); }
     </script>
 </body>
 </html>
